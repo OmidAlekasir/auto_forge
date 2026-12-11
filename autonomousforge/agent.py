@@ -2,6 +2,10 @@ from pathlib import Path
 
 from pydantic_ai import Agent, UsageLimits
 from pydantic_ai.capabilities import ModelFallback
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai_compatible import (
+    OpenAICompatibleProvider,
+)
 
 from autonomousforge.config import MODEL_PRIORITY
 from autonomousforge.tools import build_tools
@@ -41,12 +45,31 @@ def build_agent(settings, project_dir: Path) -> Agent:
         max_file_bytes=settings.max_file_bytes,
     )
 
-    fallback_models = [model for model in MODEL_PRIORITY if model != settings.model]
+    if settings.model.startswith("hilinkup:"):
+        model_name = settings.model.split(":", 1)[1]
 
-    capabilities = [ModelFallback(*fallback_models)] if fallback_models else []
+        provider = OpenAICompatibleProvider(
+            "hilinkup",
+            base_url="https://api.hilinkup.com/v1",
+            api_key=settings.hilinkup_api_key,
+        )
+
+        model = OpenAIChatModel(
+            model_name,
+            provider=provider,
+        )
+
+        capabilities = []
+
+    else:
+        model = settings.model
+
+        fallback_models = [item for item in MODEL_PRIORITY if item != settings.model]
+
+        capabilities = [ModelFallback(*fallback_models)] if fallback_models else []
 
     return Agent(
-        settings.model,
+        model,
         system_prompt=SYSTEM_PROMPT,
         tools=tools,
         capabilities=capabilities,
@@ -54,4 +77,7 @@ def build_agent(settings, project_dir: Path) -> Agent:
 
 
 def usage_limits(max_requests, max_tool_calls):
-    return UsageLimits(request_limit=max_requests, tool_calls_limit=max_tool_calls)
+    return UsageLimits(
+        request_limit=max_requests,
+        tool_calls_limit=max_tool_calls,
+    )

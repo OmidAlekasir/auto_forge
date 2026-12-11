@@ -2,10 +2,18 @@
 
 Reusable autonomous software-engineering agent built with PydanticAI. Give it a natural-language project brief; it plans, writes files, runs allowlisted commands, creates project-local Python utilities, tests and repairs the project, and optionally publishes it to GitHub.
 
-## Requirements
-- Windows 11, Python 3.12+, Git, `uv`
-- Gemini API key (or configure another PydanticAI provider)
-- Optional GitHub CLI (`gh`) authenticated once with `gh auth login`
+## Model configuration
+
+Configure the model using AGENT_MODEL in .env.
+
+Gemini:
+AGENT_MODEL=google:gemini-3.8-flash
+
+DeepSeek:
+AGENT_MODEL=deepseek:deepseek-flash
+
+Set the corresponding API key:
+GOOGLE_API_KEY or HILINKUP_API_KEY.
 
 ## Setup (PowerShell)
 ```powershell

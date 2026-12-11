@@ -17,6 +17,7 @@ autonomousforge.egg-info/dependency_links.txt
 autonomousforge.egg-info/entry_points.txt
 autonomousforge.egg-info/requires.txt
 autonomousforge.egg-info/top_level.txt
+tests/test_hilinkup.py
 tests/test_paths.py
 tests/test_state.py
 tests/test_tool_factory.py
