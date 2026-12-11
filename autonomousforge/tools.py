@@ -60,12 +60,19 @@ def build_tools(
 
     def write_file(path: str, content: str) -> str:
         """Write a UTF-8 text file inside the project workspace."""
-        target = safe_child_path(project_dir, project_dir / path)
-        if len(content.encode("utf-8")) > max_file_bytes:
-            return "ERROR: Content exceeds configured size limit."
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
-        return f"Wrote {target.relative_to(project_dir)} ({target.stat().st_size} bytes)."
+        try:
+            target = safe_child_path(project_dir, project_dir / path)
+
+            if len(content.encode("utf-8")) > max_file_bytes:
+                return "ERROR: Content exceeds configured size limit."
+
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+
+            return f"Wrote {target.relative_to(project_dir)} ({target.stat().st_size} bytes)."
+
+        except (ValueError, OSError) as exc:
+            return f"ERROR: Could not write file '{path}': {exc}"
 
     def run_command(command: list[str], timeout: int = 0) -> str:
         """Run an allowlisted executable in the project directory, without a shell."""
